@@ -141,8 +141,11 @@ void KinectRosComponent::timer_callback()
   header.frame_id = "camera_link";
 
   auto stamp = now();
-  header.stamp = stamp;
-  depth_info_.header.stamp = stamp;
+  //header.stamp = stamp;
+  //depth_info_.header.stamp = stamp;
+
+  header.stamp = rclcpp::Time(0);
+  depth_info_.header.stamp = rclcpp::Time(0);
 
   if (_depth_flag) {
     //convert 16bit to 8bit mono
