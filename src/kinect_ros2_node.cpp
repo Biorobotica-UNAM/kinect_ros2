@@ -15,9 +15,14 @@ rclcpp::node_interfaces::NodeBaseInterface::SharedPtr get_depth_image_proc_compo
 
   rclcpp::NodeOptions options;
   options.use_intra_process_comms(true);
+  // Remaps con la sintaxis actual de ROS 2. El componente PointCloudXyzNode
+  // espera image_rect/camera_info y publica "points" en el mismo namespace
+  // del ejecutable (/hardware/camera/points cuando se lanza desde hardware).
   std::vector<std::string> arguments {
-    "image_rect:=depth/image_raw",
-    "camera_info:=depth/camera_info"
+    "--ros-args",
+    "--remap", "image_rect:=depth/image_raw",
+    "--remap", "camera_info:=depth/camera_info",
+    "--remap", "__node:=point_cloud_xyz"
   };
   options.arguments(arguments);
 
@@ -42,7 +47,10 @@ int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);
 
-  rclcpp::executors::SingleThreadedExecutor exec;
+  // El driver freenect procesa eventos USB dentro de su timer. Usar varios
+  // hilos evita que ese trabajo bloquee al componente que convierte profundidad
+  // a nube de puntos, lo cual estabiliza /hardware/camera/points.
+  rclcpp::executors::MultiThreadedExecutor exec;
   rclcpp::NodeOptions options;
   options.use_intra_process_comms(true);
 

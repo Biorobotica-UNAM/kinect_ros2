@@ -5,6 +5,17 @@
       pkg="kinect_ros2"
       exec="kinect_ros2_node"
       name="kinect_ros2"
-      namespace="camera" />
+      namespace="camera">
+    <!-- Timeout corto para que libfreenect no bloquee el timer si el bus USB
+         tarda en entregar frames al arrancar. -->
+    <param name="freenect_event_timeout_ms" value="2"/>
+    <!-- Aviso si el Kinect deja de entregar profundidad durante la prueba. -->
+    <param name="frame_watchdog_sec" value="2.0"/>
+    <!-- Si no hay profundidad por varios segundos, reinicia streams depth/RGB
+         sin tirar todo el launch. -->
+    <param name="auto_recover_streams" value="true"/>
+    <param name="recovery_no_frame_sec" value="6.0"/>
+    <param name="recovery_cooldown_sec" value="8.0"/>
+  </node>
 
 </launch>
